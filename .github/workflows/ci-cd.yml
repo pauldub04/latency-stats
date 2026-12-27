@@ -1,0 +1,31 @@
+name: Build and test
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        id: java
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Test and package
+        run: |
+          echo "Maven cache hit: ${{ steps.java.outputs.cache-hit }}" >> "$GITHUB_STEP_SUMMARY"
+          ./mvnw -B -ntp verify
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: latency-stats
+          path: target/latency-stats.jar
+          if-no-files-found: error
