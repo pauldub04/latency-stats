@@ -1,0 +1,33 @@
+- name: Deploy latency-stats
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Run the published image
+      community.docker.docker_container:
+        name: latency-stats
+        image: "{{ image }}"
+        state: started
+        restart_policy: unless-stopped
+        published_ports:
+          - "127.0.0.1:8080:8080"
+
+    - name: Check statistics on the server
+      ansible.builtin.uri:
+        url: http://127.0.0.1:8080/stats
+        method: POST
+        body_format: json
+        body:
+          latencies: [100, 10, 40, 30, 20]
+      register: stats
+      until: stats.status == 200
+      retries: 10
+      delay: 1
+
+    - name: Verify the API response
+      ansible.builtin.assert:
+        that:
+          - stats.json == expected
+        success_msg: "HTTP {{ stats.status }} — {{ stats.json }}"
+      vars:
+        expected: {count: 5, min: 10, max: 100, mean: 40, p50: 30, p95: 100, p99: 100}
