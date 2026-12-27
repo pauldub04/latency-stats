@@ -36,3 +36,19 @@ curl -H 'Content-Type: application/json' \
 При push и pull request GitHub Actions запускает тесты и собирает JAR с зависимостями.
 В [успешном запуске](https://github.com/pauldub04/latency-stats/actions/workflows/ci-cd.yml) откройте Artifacts и скачайте `latency-stats`.
 После распаковки выполните `java -jar latency-stats.jar`.
+
+## Docker
+
+Скачать и запустить опубликованную версию:
+
+```sh
+docker pull ghcr.io/pauldub04/latency-stats:hw2
+docker run --rm -p 127.0.0.1:8080:8080 ghcr.io/pauldub04/latency-stats:hw2
+```
+
+В другом терминале выполните запросы из раздела «Проверка». Для остановки нажмите Ctrl+C.
+
+При отправке Git-тега после успешных тестов запускается задание `publish`.
+Оно присваивает образу имя тега при сборке (`docker build -t`) и публикует его в GitHub Container Registry (`docker push`).
+Для локальной сборки выполните `docker build -t latency-stats:local .`.
+В первом этапе Dockerfile Maven собирает JAR на JDK 17. Во второй этап с JRE 17 копируется только JAR.
